@@ -11,6 +11,7 @@ require get_template_directory()  . '/inc/woocommerce.php';
 require get_template_directory()  . '/inc/admin/widget/widget.php';
 require get_template_directory()  . '/inc/admin/amna-inline-css.php';
 require get_template_directory()  . '/inc/admin/metabox.php';
+require get_template_directory()  . '/inc/admin/theme-builder.php';
 
 /**
  * Register navigation menus.
@@ -148,9 +149,9 @@ function amna_register_sidebar() {
 	// Home Page Popup Widget
 	register_sidebar(
 			$args = array(
-				'name'        => __( 'Home Page Popup', 'amna' ),
-				'id'          => 'popup',
-				'description' => __( 'Widgets in this area will be displayed in the Popup Content', 'amna' ),
+				'name'        => __( 'Shop', 'amna' ),
+				'id'          => 'shop',
+				'description' => __( 'Widgets in this area will be displayed in the shop page', 'amna' ),
 				'class'         => '',
             	'before_widget' => '',
             	'after_widget'  => '',
@@ -163,35 +164,61 @@ function amna_register_sidebar() {
 add_action( 'widgets_init', 'amna_register_sidebar' );
 
 /**
- * Register and Enqueue Styles.
+ * Safely retrieve a nested value from an options array.
+ *
+ * @param array|mixed $options Options array.
+ * @param array       $keys    Nested key path.
+ * @param mixed       $default Default value if key is missing.
+ * @return mixed
+ */
+function amna_get_option( $options, $keys, $default = '' ) {
+	if ( ! is_array( $options ) ) {
+		return $default;
+	}
+	$current = $options;
+	foreach ( $keys as $key ) {
+		if ( ! is_array( $current ) || ! array_key_exists( $key, $current ) ) {
+			return $default;
+		}
+		$current = $current[ $key ];
+	}
+	return $current;
+}
+
+/**
+ * Register and Enqueue Styles and Scripts.
  */
 function amna_register_styles() {
-	$theme_version = '1.0'; //wp_get_theme()->get( 'Version' );
-	wp_enqueue_style( 'amna-style', get_stylesheet_uri(), $theme_version );
-	//wp_enqueue_style( 'amna-options-style', get_template_directory_uri().'/inc/theme-options_css.css', $theme_version );
-	wp_enqueue_style( 'amna-font-awesome', get_template_directory_uri().'/assets/font-awesome-4.7.0/css/font-awesome.min.css', $theme_version );
-	
-	wp_enqueue_script( 'amna-theme-js', get_template_directory_uri().'/assets/js/index.js', array('jquery'), $theme_version, true );
-	// Add output of Customizer settings as inline style.
-	//wp_add_inline_style( 'twentytwenty-style', twentytwenty_get_customizer_css( 'front-end' ) );
+	$theme_version = wp_get_theme()->get( 'Version' ) ?: '1.0';
+	$style_ver     = file_exists( get_stylesheet_directory() . '/style.css' ) ? (string) filemtime( get_stylesheet_directory() . '/style.css' ) : $theme_version;
+	wp_enqueue_style( 'amna-style', get_stylesheet_uri(), array(), $style_ver );
+	wp_enqueue_style( 'amna-font-awesome', get_template_directory_uri() . '/assets/font-awesome-4.7.0/css/font-awesome.min.css', array(), '4.7.0' );
+
+	wp_enqueue_script( 'amna-theme-js', get_template_directory_uri() . '/assets/js/index.js', array( 'jquery' ), $theme_version, true );
+
+	$options = get_option( 'amna_fields', array() );
+	$sticky  = amna_get_option( $options, array( 'header', 'sticky-header' ), '0' );
+	wp_localize_script(
+		'amna-theme-js',
+		'amnaThemeConfig',
+		array(
+			'stickyHeader' => ( '1' === (string) $sticky ),
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'amna_register_styles' );
 
-add_action('wp_head', 'amna_generate_theme_options_css');
-function amna_generate_theme_options_css(){
-	$options = get_option('amna_fields');
-	$amna_custom_head_code_group = $options['custom']['head_code'];
-	$amna_custom_js_code_group = $options['custom']['js'];
-	//echo $amna_custom_head_code_group;
-	//echo $amna_custom_js_code_group;
-};
+add_action( 'wp_head', 'amna_generate_theme_options_css' );
+function amna_generate_theme_options_css() {
+	$options = get_option( 'amna_fields', array() );
+	$amna_custom_head_code_group = amna_get_option( $options, array( 'custom', 'head_code' ), '' );
+	$amna_custom_js_code_group   = amna_get_option( $options, array( 'custom', 'js' ), '' );
+	// Custom head/js output intentionally disabled unless explicitly enabled.
+}
 
-function is_sidebar_active($index) {
-    global $wp_registered_sidebars;
-    $widgetcolums = wp_get_sidebars_widgets();
-    if ($widgetcolums[$index])
-        return true;
-    return false;
+function amna_is_sidebar_active( $index ) {
+	$widgetcolums = wp_get_sidebars_widgets();
+	return ! empty( $widgetcolums[ $index ] );
 }
 
 ///////////////////////////////////////////////
@@ -208,26 +235,29 @@ add_theme_support( 'post-thumbnails' );
 // Set post thumbnail size.
 set_post_thumbnail_size( 1200, 9999 );
 
-add_action('pagination','display_pagination');
-function display_pagination(){
+add_action( 'pagination', 'amna_display_pagination' );
+function amna_display_pagination() {
 	global $wp_query;
 	$total = $wp_query->max_num_pages;
 	// only bother with the rest if we have more than 1 page!
-	if ( $total > 1 )  {
-		 // get the current page
-		 if ( !$current_page = get_query_var('paged') )
-			  $current_page = 1;
-		 // structure of "format" depends on whether we're using pretty permalinks
-		 $format = empty( get_option('permalink_structure') ) ? '&page=%#%' : 'page/%#%/';
-		 echo '<div class="pagination">';
-		 echo paginate_links(array(
-			  'base' => get_pagenum_link(1) . '%_%',
-			  'format' => $format,
-			  'current' => $current_page,
-			  'total' => $total,
-			  'mid_size' => 4,
-			  'type' => 'list'
-		 ));
-		 echo '</div>';
+	if ( $total > 1 ) {
+		// get the current page
+		if ( ! $current_page = get_query_var( 'paged' ) ) {
+			$current_page = 1;
+		}
+		// structure of "format" depends on whether we're using pretty permalinks
+		$format = empty( get_option( 'permalink_structure' ) ) ? '&page=%#%' : 'page/%#%/';
+		echo '<div class="pagination">';
+		echo paginate_links(
+			array(
+				'base'     => get_pagenum_link( 1 ) . '%_%',
+				'format'   => $format,
+				'current'  => $current_page,
+				'total'    => $total,
+				'mid_size' => 4,
+				'type'     => 'list',
+			)
+		);
+		echo '</div>';
 	}
 }

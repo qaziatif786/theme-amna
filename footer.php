@@ -11,13 +11,10 @@
  */
 
 ?>
-			<footer id="site-footer" role="contentinfo" class="header-footer-group">
-
-				<?php get_template_part( 'template-part/footer-widgets' ); ?>
-
-			</footer><!-- #site-footer -->
-			<?php footer_copyright_bar(); ?>
-		<?php wp_footer(); ?>
+		<?php
+		do_action( 'amna_footer' );
+		wp_footer();
+		?>
 
 	</body>
 </html>

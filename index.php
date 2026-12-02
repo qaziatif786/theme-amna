@@ -12,20 +12,30 @@
 * @since Shape 1.0
 */
  
-get_header(); 
-$options = get_option('amna_fields');
-$blog_layout = $options['blog']['layout'];
-if ($blog_layout === '1')
+get_header();
+
+if ( function_exists( 'amna_render_location_template' ) && amna_render_location_template( 'blog' ) ) {
+	get_footer();
+	return;
+}
+
+$options     = get_option( 'amna_fields' );
+$blog_layout = isset( $options['blog']['layout'] ) ? $options['blog']['layout'] : '1';
+$class       = '';
+if ( $blog_layout === '1' ) {
 	$class = 'blog-full-width';
-if ($blog_layout === '2')
+}
+if ( $blog_layout === '2' ) {
 	$class = 'blog-left-sidebar';
-if ($blog_layout === '3')
+}
+if ( $blog_layout === '3' ) {
 	$class = 'blog-right-sidebar';
+}
 ?>
 
 <?php do_action( 'beforeheader' ); ?>
  
-<div id="primary" class="content-area <?php echo $class ?>">
+<div id="primary" class="content-area <?php echo $class; ?>">
     <div class="site-width">
         <div id="content" class="site-content" role="main">
      
@@ -53,6 +63,5 @@ if ($blog_layout === '3')
 			get_sidebar(); ?>
     </div>
 </div><!-- #primary .content-area -->
-
 
 <?php get_footer(); ?>

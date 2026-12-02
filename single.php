@@ -12,20 +12,30 @@
 * @since Shape 1.0
 */
  
-get_header(); 
-$options = get_option( 'amna_fields' );
-$single_layout = $options['single']['layout'];
-if ($single_layout === '1')
+get_header();
+
+if ( function_exists( 'amna_render_location_template' ) && amna_render_location_template( 'single' ) ) {
+	get_footer();
+	return;
+}
+
+$options       = get_option( 'amna_fields' );
+$single_layout = isset( $options['single']['layout'] ) ? $options['single']['layout'] : '1';
+$class         = '';
+if ( $single_layout === '1' ) {
 	$class = 'single-full-width';
-if ($single_layout === '2')
+}
+if ( $single_layout === '2' ) {
 	$class = 'single-left-sidebar';
-if ($single_layout === '3')
+}
+if ( $single_layout === '3' ) {
 	$class = 'single-right-sidebar';
+}
 ?>
 
 <?php do_action( 'beforeheader' ); ?>
  
-<div id="primary" class="content-area <?php echo $class ?>">
+<div id="primary" class="content-area <?php echo $class; ?>">
     <div class="site-width">
         <div id="content" class="site-content" role="main">
      
@@ -53,6 +63,5 @@ if ($single_layout === '3')
 			get_sidebar(); ?>
     </div>
 </div><!-- #primary .content-area -->
-
 
 <?php get_footer(); ?>

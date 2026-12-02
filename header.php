@@ -11,9 +11,8 @@
 
 ?><!DOCTYPE html>
 <?php
-get_header(); 
-$options = get_option('amna_fields');
-$header_layout = $options['header']['type'];
+$options       = get_option( 'amna_fields', array() );
+$header_layout = amna_get_option( $options, array( 'header', 'type' ), '1' );
 ?>
 
 
@@ -34,12 +33,5 @@ $header_layout = $options['header']['type'];
 
 		<?php
 		wp_body_open();
-		?>
-		<?php 
-		if ($header_layout === '1' ) {
-			get_template_part( 'template-part/header' , 'v1');
-		}
-		if ($header_layout === '2' ) {
-			get_template_part( 'template-part/header' , 'v2');
-		}
+		do_action( 'amna_header' );
 		?>

@@ -1,0 +1,233 @@
+/*#wpbody-content form {
+    background: #fff;
+    width: auto;
+    padding: 20px !important;
+    position: relative;
+    border: 1px solid #e0e0e0;
+    border-collapse: separate;
+}*/
+.flex-tab {
+    display: flex;
+}
+.flex-tab table.form-table tr > th {
+    display: none;
+}
+.inactive {
+    display: none;
+}
+.amna-fields p {
+    font-size: 12px;
+    font-style: italic;
+}
+
+.amna-fields input.check-img {
+    display: none;
+}
+.check-img:checked + label img {
+    border: 2px solid #007cba;
+    padding: 1px;
+}
+.amna-fields .radio-ui {
+    display: none;
+}
+.amna-fields .radio-ui + label {
+    padding: 10px;
+    color: #000;
+    border: 2px solid #c5c5c5;
+}
+.amna-fields .radio-ui:checked + label {
+    border: 2px solid #005682;
+    background: #007cba;
+    color: #fff;
+}
+.display-flex {
+    display: flex;
+}
+.amna-fields .checkbox-ui {
+    display: none;
+}
+.checkbox-ui + label {
+    padding: 10px;
+    color: #000;
+    border: 2px solid #c5c5c5;
+}
+.checkbox-ui:checked + label {
+    border: 2px solid #005682;
+    background: #007cba;
+    color: #fff;
+}
+.psection-field {
+    margin-bottom: 9px;
+    padding: 10px 10px;
+    line-height: 1.3;
+    vertical-align: middle;
+    display: flex;
+}
+.psection-field .field-label {
+    flex-basis: 20%;
+    font-size: 16px;
+    font-weight: 500;
+}
+.psection-field .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    width: 65%;
+    align-items: flex-start;
+}
+.psection-field .fields > span {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    color: #50575e;
+}
+.psection-field .fields select {
+    width: 125px;
+    height: 30px;
+    margin-bottom: 5px;
+}
+.amna-section-heading {
+    margin: 22px 0 10px;
+    padding: 12px 14px;
+    background: #f6f7f7;
+    border-left: 4px solid #000938;
+    border-radius: 2px;
+}
+.amna-section-heading:first-child {
+    margin-top: 0;
+}
+.amna-section-heading h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: #000938;
+}
+.amna-section-heading p {
+    margin: 0;
+    font-size: 13px;
+    font-style: normal;
+    color: #50575e;
+}
+.psection-field .label {
+    font-size: 15px;
+    flex-basis: 35%;
+    font-weight: 500;
+    margin-right: 20px;
+}
+.psection-field .fields > span {
+    display: grid;
+}
+.psection-field .fields input[type=text] {
+    width: 125px;
+    height: 30px;
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
+.psection-field .label > span {
+    font-size: 13px;
+    font-weight: normal;
+    display: block;
+    margin-top: 5px;
+}
+.amna-fields > .admin-logo {
+    background: #000938;
+    margin: 0;
+    padding: 10px 20px;
+}
+.admin-logo img {
+    height: 70px;
+}
+/* Design */
+.flex-tab {
+    display: flex;
+    justify-content: space-around;
+}
+.amna-fields {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-bottom: 0;
+    border-left: 10px solid #000938;
+    border-top: none;
+    width: 100%;
+}
+.amna-fields #tabs {
+    width: 300px;
+    margin-top: 0;
+    border-right: 1px solid #ddd;
+    margin-bottom: 0;
+}
+.amna-fields #tabs li {
+    background: #fff;
+    padding: 15px 30px;
+    margin: 0;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+    font-size: 16px;
+}
+.amna-fields #tabs li a {
+    text-decoration: none;
+    color: #0e0e0e;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+.amna-fields #tabs li.active {
+    background: #000938;
+}
+.amna-fields #tabs li.active a {
+    color: #fff;
+}
+#tabs li:hover {
+    background: #f9f9f9;
+}
+.amna-fields .tab-wrap {
+    background: #fff;
+    border-left: 1px solid #ddd;
+    padding: 20px;
+    width: 100%;
+    min-height: 700px;
+    max-width: 100%;
+    min-width: 700px;
+}
+.amna-fields p.submit {
+    margin: 0;
+    padding: 20px;
+    text-align: right;
+    border: 1px solid #ddd;
+    background: #f9f9f9;
+}
+.notifysuccess p {
+    display : none;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #000938;
+    color: #fff;
+    padding: 10px 30px;
+    left: 0;
+    text-align: center;
+    z-index: 9;
+    margin: 0;
+}
+.loader {
+    position: fixed;
+    background: #0000008c;
+    width: 100%;
+    left: 0;
+    right: 0;
+    z-index: 999999;
+    top: 0;
+    bottom: 0;
+    text-align: center;
+    display: none;
+}
+.loader img {
+    vertical-align: middle;
+    top: 50%;
+    position: absolute;
+}
+.header-type .fields {
+    display: block;
+}
+.header-type .fields img {
+    width: 100%;
+    margin-bottom: 20px;
+}

@@ -439,7 +439,7 @@ function amna_get_active_template_id( $location ) {
 		array(
 			'post_type'      => 'amna_template',
 			'post_status'    => 'publish',
-			'posts_per_page' => 1,
+			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
 			'meta_query'     => array(
@@ -460,16 +460,104 @@ function amna_get_active_template_id( $location ) {
 		return 0;
 	}
 
-	$template_id = (int) $posts[0];
+	$current_id          = (int) get_queried_object_id();
+	$uses_display_rules  = in_array( $location, array( 'header', 'footer' ), true );
+	$best_id             = 0;
+	$best_priority       = 0;
 
-	if ( is_singular( 'amna_template' ) && (int) get_queried_object_id() === $template_id ) {
-		return 0;
-	}
-	if ( isset( $_GET['elementor-preview'] ) && (int) $_GET['elementor-preview'] === $template_id ) {
-		return 0;
+	foreach ( $posts as $post_id ) {
+		$template_id = (int) $post_id;
+
+		if ( is_singular( 'amna_template' ) && $current_id === $template_id ) {
+			continue;
+		}
+		if ( isset( $_GET['elementor-preview'] ) && (int) $_GET['elementor-preview'] === $template_id ) {
+			continue;
+		}
+
+		if ( ! $uses_display_rules ) {
+			return $template_id;
+		}
+
+		$raw_exclude = get_post_meta( $template_id, '_amna_template_exclude_ids', true );
+		$exclude_ids = is_array( $raw_exclude ) ? array_map( 'intval', $raw_exclude ) : array();
+		if ( $current_id > 0 && in_array( $current_id, $exclude_ids, true ) ) {
+			continue;
+		}
+
+		$display_location = (string) get_post_meta( $template_id, '_amna_template_location', true );
+		if ( '' === $display_location ) {
+			$display_location = 'entire_site';
+		}
+
+		$raw_include = get_post_meta( $template_id, '_amna_template_include_ids', true );
+		$include_ids = is_array( $raw_include ) ? array_map( 'intval', $raw_include ) : array();
+
+		$matched  = false;
+		$priority = 0;
+
+		switch ( $display_location ) {
+			case 'specific_pages':
+				if ( $current_id > 0 && in_array( $current_id, $include_ids, true ) ) {
+					$matched  = true;
+					$priority = 3;
+				}
+				break;
+			case 'front_page':
+				if ( is_front_page() ) {
+					$matched  = true;
+					$priority = 2;
+				}
+				break;
+			case 'blog_page':
+				if ( is_home() ) {
+					$matched  = true;
+					$priority = 2;
+				}
+				break;
+			case 'single_post':
+				if ( is_singular( 'post' ) ) {
+					$matched  = true;
+					$priority = 2;
+				}
+				break;
+			case 'all_pages':
+				if ( is_page() ) {
+					$matched  = true;
+					$priority = 2;
+				}
+				break;
+			case 'archives':
+				if ( is_archive() ) {
+					$matched  = true;
+					$priority = 2;
+				}
+				break;
+			case 'search':
+				if ( is_search() ) {
+					$matched  = true;
+					$priority = 2;
+				}
+				break;
+			case '404':
+				if ( is_404() ) {
+					$matched  = true;
+					$priority = 2;
+				}
+				break;
+			case 'entire_site':
+				$matched  = true;
+				$priority = 1;
+				break;
+		}
+
+		if ( $matched && $priority > $best_priority ) {
+			$best_priority = $priority;
+			$best_id       = $template_id;
+		}
 	}
 
-	return $template_id;
+	return $best_id;
 }
 
 /**

@@ -11,7 +11,6 @@ require get_template_directory()  . '/inc/woocommerce.php';
 require get_template_directory()  . '/inc/admin/widget/widget.php';
 require get_template_directory()  . '/inc/admin/amna-inline-css.php';
 require get_template_directory()  . '/inc/admin/metabox.php';
-require get_template_directory()  . '/inc/admin/theme-builder.php';
 
 /**
  * Register navigation menus.
